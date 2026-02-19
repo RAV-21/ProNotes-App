@@ -1,0 +1,45 @@
+:root {
+    --bg: #000;
+    --side: #121212;
+    --card: #1c1c1e;
+    --accent: #FF9500;
+    --border: rgba(255,255,255,0.1);
+}
+
+body { background: var(--bg); color: #fff; font-family: 'Inter', sans-serif; display: flex; margin: 0; overflow-x: hidden; }
+
+/* Sidebar */
+nav { width: 280px; height: 100vh; background: var(--side); border-right: 1px solid var(--border); padding: 40px 20px; position: fixed; }
+.logo { font-size: 22px; font-weight: 700; color: var(--accent); margin-bottom: 30px; }
+.search-input { width: 100%; padding: 12px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; color: white; margin-bottom: 20px; }
+.nav-links { list-style: none; padding: 0; }
+.nav-links li { padding: 15px 20px; border-radius: 12px; margin-bottom: 5px; cursor: pointer; color: #8e8e93; display: flex; align-items: center; gap: 15px; }
+.nav-links li.active { background: var(--accent); color: #fff; box-shadow: 0 4px 15px rgba(255, 149, 0, 0.3); }
+
+/* Main Content */
+main { margin-left: 300px; padding: 50px; width: 100%; }
+.section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+.btn-orange { background: var(--accent); border: none; color: white; padding: 10px 20px; border-radius: 10px; cursor: pointer; font-weight: 600; }
+
+/* 3D Flashcards Rebuilt */
+.flash-card-3d { width: 100%; max-width: 350px; height: 250px; perspective: 1000px; margin-bottom: 20px; }
+.inner-card { position: relative; width: 100%; height: 100%; transition: 0.6s cubic-bezier(0.4, 0, 0.2, 1); transform-style: preserve-3d; }
+.inner-card.flipped { transform: rotateY(180deg); }
+.card-face { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: 20px; padding: 20px; display: flex; flex-direction: column; justify-content: space-between; }
+.card-face.front { background: var(--card); border: 1px solid var(--border); }
+.card-face.back { background: var(--accent); transform: rotateY(180deg); }
+.card-text { flex-grow: 1; outline: none; font-size: 1.1rem; }
+.card-tools { display: flex; justify-content: space-between; align-items: center; }
+.card-tools input { background: none; border: none; cursor: pointer; width: 30px; }
+.card-tools button, .flip-back { background: rgba(255,255,255,0.2); border: none; color: white; padding: 5px 10px; border-radius: 5px; cursor: pointer; }
+
+/* Analytics & Stats */
+.stats-grid { display: flex; gap: 20px; margin-bottom: 30px; }
+.stat-card { background: var(--card); flex: 1; padding: 25px; border-radius: 20px; border: 1px solid var(--border); text-align: center; }
+.stat-val { font-size: 28px; font-weight: 700; color: var(--accent); display: block; }
+
+/* Study Mode Glass UI */
+.glass-tools { background: rgba(255,255,255,0.05); backdrop-filter: blur(10px); padding: 12px 25px; border-radius: 50px; display: inline-flex; gap: 15px; border: 1px solid var(--border); }
+.tool { width: 25px; height: 25px; border-radius: 50%; border: none; cursor: pointer; }
+.icon-btn { background: none; border: none; color: white; cursor: pointer; font-size: 1.1rem; }
+.study-block { background: #111; padding: 40px; border-radius: 24px; margin-top: 20px; border: 1px solid var(--border); line-height: 1.8; }

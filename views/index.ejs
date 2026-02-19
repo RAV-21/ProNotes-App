@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProNotes Premium</title>
+    <link rel="manifest" href="/manifest.json">
+    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body onload="initApp()">
+
+    <nav>
+        <div class="logo"><i class="fas fa-feather-alt"></i> ProNotes</div>
+        <input type="text" id="mainSearch" class="search-input" placeholder="Search notes..." onkeyup="filterNotes()">
+        <ul class="nav-links">
+            <li id="li-notes" class="active" onclick="showSection('notes-sec')"><i class="fas fa-sticky-note"></i> Notes</li>
+            <li id="li-flash" onclick="showSection('flash-sec')"><i class="fas fa-clone"></i> Flashcards</li>
+            <li id="li-stats" onclick="showSection('stats-sec')"><i class="fas fa-chart-line"></i> Analytics</li>
+            <li id="li-study" onclick="showSection('study-sec')"><i class="fas fa-book-open"></i> Study Mode</li>
+        </ul>
+    </nav>
+
+    <main>
+        <section id="notes-sec" class="content-section">
+            <div class="section-header">
+                <h1>My Notes</h1>
+                <button class="fab-btn" onclick="addNote()"><i class="fas fa-plus"></i></button>
+            </div>
+            <div class="notes-grid" id="notesGrid"></div>
+        </section>
+
+        <section id="flash-sec" class="content-section" style="display:none;">
+            <div class="section-header">
+                <h1>Flashcards</h1>
+                <button class="btn-orange" onclick="addFlashcard()"><i class="fas fa-plus-square"></i> New Card</button>
+            </div>
+            <div id="flashcardGrid" class="notes-grid">
+                </div>
+        </section>
+
+        <section id="stats-sec" class="content-section" style="display:none;">
+            <h1>Productivity Metrics</h1>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span class="stat-val" id="wordCount">0</span>
+                    <label>Total Words Written</label>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-val" id="activeTime">0m 0s</span>
+                    <label>Session Focus Time</label>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-val" id="notesCount">0</span>
+                    <label>Active Notes</label>
+                </div>
+            </div>
+        </section>
+
+        <section id="study-sec" class="content-section" style="display:none;">
+            <div class="section-header">
+                <h1>Study Mode</h1>
+                <div class="glass-tools">
+                    <button onclick="highlight('rgba(255, 149, 0, 0.4)')" class="tool" style="background:var(--accent)"></button>
+                    <button onclick="highlight('rgba(255, 255, 255, 0.2)')" class="tool" style="background:#fff"></button>
+                    <button onclick="addStudyBlock()" class="icon-btn"><i class="fas fa-plus-circle"></i> Add Section</button>
+                </div>
+            </div>
+            <div id="studyContainer">
+                <div class="study-block" contenteditable="true"><h2>Chapter 1</h2><p>Highlight me!</p></div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        let startTime = Date.now();
+
+        function initApp() {
+            addNote();
+            addFlashcard();
+            setInterval(updateStats, 1000);
+            if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/sw.js'); }
+        }
+
+        function showSection(id) {
+            document.querySelectorAll('.content-section').forEach(s => s.style.display = 'none');
+            document.getElementById(id).style.display = 'block';
+            document.querySelectorAll('.nav-links li').forEach(l => l.classList.remove('active'));
+            document.getElementById('li-' + id.split('-')[0]).classList.add('active');
+        }
+
+        function addNote() {
+            const grid = document.getElementById('notesGrid');
+            const noteId = 'n' + Date.now();
+            const div = document.createElement('div');
+            div.className = 'note-card';
+            div.id = noteId;
+            div.innerHTML = `
+                <div contenteditable="true" onkeyup="updateStats()"><h3 spellcheck="false">New Note</h3><p spellcheck="false">Details...</p></div>
+                <button class="icon-del" onclick="document.getElementById('${noteId}').remove()"><i class="fas fa-trash"></i></button>
+            `;
+            grid.prepend(div);
+            updateStats();
+        }
+
+        function addFlashcard() {
+            const grid = document.getElementById('flashcardGrid');
+            const cardId = 'f' + Date.now();
+            const div = document.createElement('div');
+            div.className = 'flash-card-3d';
+            div.id = cardId;
+            div.innerHTML = `
+                <div class="inner-card" id="inner-${cardId}">
+                    <div class="card-face front">
+                        <div class="card-text" contenteditable="true" onclick="event.stopPropagation()">Question?</div>
+                        <div class="card-tools">
+                            <input type="color" value="#FF9500" onchange="changeCardColor('${cardId}', this.value)">
+                            <button onclick="toggleFlip('${cardId}')"><i class="fas fa-sync"></i></button>
+                        </div>
+                    </div>
+                    <div class="card-face back">
+                        <div class="card-text" contenteditable="true" onclick="event.stopPropagation()">Answer!</div>
+                        <button class="flip-back" onclick="toggleFlip('${cardId}')">Flip Back</button>
+                    </div>
+                </div>
+            `;
+            grid.prepend(div);
+        }
+
+        function toggleFlip(id) {
+            document.getElementById('inner-' + id).classList.toggle('flipped');
+        }
+
+        function changeCardColor(id, color) {
+            const back = document.querySelector(`#inner-${id} .back`);
+            back.style.backgroundColor = color;
+            back.style.boxShadow = `0 10px 30px ${color}44`;
+        }
+
+        function highlight(color) {
+            const sel = window.getSelection();
+            if (!sel.rangeCount) return;
+            const range = sel.getRangeAt(0);
+            const span = document.createElement('span');
+            span.style.background = color;
+            span.style.borderRadius = "4px";
+            range.surroundContents(span);
+        }
+
+        function addStudyBlock() {
+            const div = document.createElement('div');
+            div.className = 'study-block';
+            div.contentEditable = "true";
+            div.innerHTML = "<h2>New Section</h2><p>Continue...</p>";
+            document.getElementById('studyContainer').appendChild(div);
+        }
+
+        function filterNotes() {
+            const q = document.getElementById('mainSearch').value.toLowerCase();
+            document.querySelectorAll('.note-card').forEach(n => {
+                n.style.display = n.innerText.toLowerCase().includes(q) ? "block" : "none";
+            });
+        }
+
+        function updateStats() {
+            const text = document.body.innerText;
+            const words = text.trim().split(/\s+/).filter(w => w.length > 0).length;
+            document.getElementById('wordCount').innerText = words;
+            document.getElementById('notesCount').innerText = document.querySelectorAll('.note-card').length;
+            const elapsed = Math.floor((Date.now() - startTime) / 1000);
+            document.getElementById('activeTime').innerText = `${Math.floor(elapsed/60)}m ${elapsed%60}s`;
+        }
+    </script>
+</body>
+</html>
